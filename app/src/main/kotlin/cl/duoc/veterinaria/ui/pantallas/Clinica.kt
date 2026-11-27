@@ -14,11 +14,7 @@ import java.util.Locale
 internal fun LazyListScope.clinica(registro: Registro, abrir: (Formulario) -> Unit) {
     val duenos = registro.clientes.associateBy { it.id }
     val mascotas = registro.mascotas.associateBy { it.id }
-    item { Cabecera("Dueños", "Agregar dueño") { abrir(Formulario.DUENO) } }
-    if (registro.clientes.isEmpty()) item { Vacio("Aún no hay dueños registrados.") }
-    items(registro.clientes.asReversed(), key = { "dueno-${it.id}" }) {
-        FilaRegistro(it.nombre, it.contacto)
-    }
+    clientes(registro, titulo = "Dueños", abrir = abrir)
 
     item {
         Cabecera("Mascotas", "Agregar mascota", registro.clientes.isNotEmpty()) {
@@ -47,5 +43,17 @@ internal fun LazyListScope.clinica(registro: Registro, abrir: (Formulario) -> Un
     items(registro.consultas.asReversed(), key = { "consulta-${it.id}" }) {
         val fecha = DateFormat.getDateInstance(DateFormat.MEDIUM, Locale.forLanguageTag("es-CL")).format(Date(it.fecha))
         FilaRegistro(it.motivo, "${mascotas[it.mascotaId]?.nombre.orEmpty()} · $fecha")
+    }
+}
+
+internal fun LazyListScope.clientes(
+    registro: Registro,
+    titulo: String = "Clientes",
+    abrir: (Formulario) -> Unit
+) {
+    item { Cabecera(titulo, "Agregar dueño") { abrir(Formulario.DUENO) } }
+    if (registro.clientes.isEmpty()) item { Vacio("Aún no hay dueños registrados.") }
+    items(registro.clientes.asReversed(), key = { "dueno-${it.id}" }) {
+        FilaRegistro(it.nombre, it.contacto)
     }
 }
