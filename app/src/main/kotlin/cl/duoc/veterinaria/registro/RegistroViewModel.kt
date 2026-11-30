@@ -21,7 +21,7 @@ internal data class EstadoRegistro(
 
 internal class RegistroViewModel(application: Application) : AndroidViewModel(application) {
     private val archivo = ArchivoRegistro(application.filesDir)
-    private val estadoInterno = MutableLiveData(EstadoRegistro())
+    private val estadoInterno = MutableLiveData<EstadoRegistro>()
     val estado: LiveData<EstadoRegistro> = estadoInterno
 
     init {
@@ -29,6 +29,8 @@ internal class RegistroViewModel(application: Application) : AndroidViewModel(ap
     }
 
     fun cargar() {
+        if (estadoInterno.value?.ocupado == true) return
+
         estadoInterno.value = EstadoRegistro()
         viewModelScope.launch {
             try {
