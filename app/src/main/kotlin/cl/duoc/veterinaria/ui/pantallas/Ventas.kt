@@ -10,15 +10,22 @@ import cl.duoc.veterinaria.ui.formularios.Formulario
 import cl.duoc.veterinaria.utilidades.formato.pesos
 
 internal fun LazyListScope.ventas(registro: Registro, abrir: (Formulario) -> Unit) {
-    val productos = registro.productos.associateBy { it.id }
-    val clientes = registro.clientes.associateBy { it.id }
-    val sePuedePedir = productos.isNotEmpty() && clientes.isNotEmpty()
+    productos(registro, abrir)
+    pedidos(registro, abrir)
+}
+
+internal fun LazyListScope.productos(registro: Registro, abrir: (Formulario) -> Unit) {
     item { Cabecera("Productos", "Agregar producto") { abrir(Formulario.PRODUCTO) } }
-    if (productos.isEmpty()) item { Vacio("Aún no hay productos registrados.") }
+    if (registro.productos.isEmpty()) item { Vacio("Aún no hay productos registrados.") }
     items(registro.productos.asReversed(), key = { "producto-${it.id}" }) {
         FilaRegistro(it.nombre, pesos(it.precio.toLong()))
     }
+}
 
+internal fun LazyListScope.pedidos(registro: Registro, abrir: (Formulario) -> Unit) {
+    val productos = registro.productos.associateBy { it.id }
+    val clientes = registro.clientes.associateBy { it.id }
+    val sePuedePedir = productos.isNotEmpty() && clientes.isNotEmpty()
     item { Cabecera("Pedidos", "Agregar pedido", sePuedePedir) { abrir(Formulario.PEDIDO) } }
     if (registro.pedidos.isEmpty()) {
         item {
